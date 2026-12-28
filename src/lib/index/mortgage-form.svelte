@@ -139,9 +139,8 @@
 			<FormText>
 				Il Tasso Annuo Effettivo Globale (TAEG) è il tasso di interesse annuo che include tutti i
 				costi del mutuo, come gli interessi, le spese di istruttoria e le assicurazioni
-				obbligatorie. Consulta il sito <a
-					href="https://www.mutuionline.it/mutuo-migliore/miglior-mutuo.asp"
-					target="_blank">
+				obbligatorie. Consulta il sito
+				<a href="https://www.mutuionline.it/mutuo-migliore/miglior-mutuo.asp" target="_blank">
 					Mutuionline.it
 				</a>
 				per trovare il TAEG più conveniente.

@@ -15,8 +15,8 @@
 			invalid={!ageIsValid}
 			bind:value={$user.age}
 			placeholder="Inserisci la tua età"
-			feedback={!ageIsValid
-				? ['Devi essere almeno maggiorenne per poter acquistare una casa']
-				: undefined} />
+			feedback={
+				!ageIsValid ? ['Devi essere almeno maggiorenne per poter acquistare una casa'] : undefined
+			} />
 	</Col>
 </Row>

@@ -16,15 +16,15 @@
 				Onorario Broker Mutuo
 				<p class="text-muted">
 					Ammontare dovuto al broker che intermedia l'ottenimento del mutuo per l'acquisto
-                    dell'immobile. Può variare dal 1% al 2%, ma può anche avere un valore fisso. A questo si
-                    aggiunge l'IVA.
+					dell'immobile. Può variare dal 1% al 2%, ma può anche avere un valore fisso. A questo si
+					aggiunge l'IVA.
 				</p>
 			</td>
 			<td>{toPrettyEuro(mortgageCosts.broker)}</td>
 		</tr>
-        <tr>
-            <td><span class="text-muted">IVA inclusa</span></td>
-        </tr>
+		<tr>
+			<td><span class="text-muted">IVA inclusa</span></td>
+		</tr>
 		<tr>
 			<td>
 				Istruttoria Pratica di Mutuo

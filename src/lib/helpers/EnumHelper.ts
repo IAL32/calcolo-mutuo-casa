@@ -1,4 +1,4 @@
-import { SellerType, PurposeType, PeriodType } from "#lib/enums";
+import { SellerType, PurposeType, PeriodType } from '#lib/enums';
 
 export class SellerTypeHelper {
 	public static toString(e: SellerType): string {

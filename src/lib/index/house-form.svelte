@@ -118,7 +118,7 @@
 				type="number"
 				bind:value={$house.brokerFee}
 				valid={$house.brokerFee > 0}
-                disabled={!$house.useBroker}
+				disabled={!$house.useBroker}
 				min={0} />
 			<FormText>
 				La percentuale dell'importo totale che il broker richiede come compenso per aver
@@ -158,8 +158,8 @@
 				min={0} />
 			<FormText>
 				Il valore attribuito a tutti gli immobili in grado di produrre o generare reddito. Puoi
-				trovare la rendita catastale dell'immobile presso <a
-					href="https://sister.agenziaentrate.gov.it/CitizenVisure/">l'Agenzia delle Entrate</a>
+				trovare la rendita catastale dell'immobile presso
+				<a href="https://sister.agenziaentrate.gov.it/CitizenVisure/">l'Agenzia delle Entrate</a>
 			</FormText>
 		</InputGroup>
 	</Col>

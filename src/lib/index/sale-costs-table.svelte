@@ -20,9 +20,9 @@
 			</td>
 			<td>{toPrettyEuro(saleCosts.realtor)}</td>
 		</tr>
-        <tr>
-            <td><span class="text-muted">IVA inclusa</span></td>
-        </tr>
+		<tr>
+			<td><span class="text-muted">IVA inclusa</span></td>
+		</tr>
 		<tr>
 			<td>
 				Imposta di Registro

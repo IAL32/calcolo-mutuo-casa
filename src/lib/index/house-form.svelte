@@ -14,8 +14,21 @@
 		Label
 	} from '@sveltestrap/sveltestrap';
 
-	$: houseTotalPriceIsValid = $house.totalPrice >= 2;
-	$: houseTotalSizeIsValid = $house.totalSize >= 1;
+	const priceError = $derived(
+		!($house.totalPrice >= 2) ? 'Inserisci un prezzo di vendita maggiore di zero' : undefined
+	);
+	const sizeError = $derived(
+		!($house.totalSize >= 1) ? 'Inserisci una dimensione di almeno 1 m²' : undefined
+	);
+	const feeError = (fee: number) =>
+		fee === null || fee === undefined || fee < 0 || fee > 100
+			? 'Inserisci una percentuale tra 0 e 100'
+			: undefined;
+	const realtorError = $derived($house.useRealtor ? feeError($house.realtorFee) : undefined);
+	const brokerError = $derived($house.useBroker ? feeError($house.brokerFee) : undefined);
+	const yieldError = $derived(
+		!($house.yield >= 0) ? 'Inserisci una rendita catastale valida (zero o più)' : undefined
+	);
 </script>
 
 <Row class="mb-2">
@@ -26,8 +39,9 @@
 			<Input
 				id="house-totalprice"
 				type="number"
-				valid={houseTotalPriceIsValid}
-				invalid={!houseTotalPriceIsValid}
+				valid={!priceError}
+				invalid={!!priceError}
+				feedback={priceError}
 				bind:value={$house.totalPrice}
 				step={1000}
 				placeholder="Inserisci il prezzo totale della casa" />
@@ -41,8 +55,9 @@
 			<Input
 				id="house-totalsize"
 				type="number"
-				valid={houseTotalSizeIsValid}
-				invalid={!houseTotalSizeIsValid}
+				valid={!sizeError}
+				invalid={!!sizeError}
+				feedback={sizeError}
 				bind:value={$house.totalSize}
 				placeholder="Dimensione in metri quadri della casa" />
 			<InputGroupText>m<sup>2</sup></InputGroupText>
@@ -87,9 +102,12 @@
 				id="house-realtor"
 				type="number"
 				bind:value={$house.realtorFee}
-				valid={$house.realtorFee > 0}
+				valid={!realtorError}
+				invalid={!!realtorError}
+				feedback={realtorError}
 				disabled={!$house.useRealtor}
-				min={0} />
+				min={0}
+				max={100} />
 			<FormText>
 				La percentuale dell'importo totale che l'agenzia immobiliare richiede come compenso per aver
 				intermediato la compravendita. A questo si aggiunge l'IVA.
@@ -117,9 +135,12 @@
 				id="house-broker"
 				type="number"
 				bind:value={$house.brokerFee}
-				valid={$house.brokerFee > 0}
+				valid={!brokerError}
+				invalid={!!brokerError}
+				feedback={brokerError}
 				disabled={!$house.useBroker}
-				min={0} />
+				min={0}
+				max={100} />
 			<FormText>
 				La percentuale dell'importo totale che il broker richiede come compenso per aver
 				intermediato il mutuo. A questo si aggiunge l'IVA.
@@ -154,7 +175,9 @@
 				id="house-yield"
 				type="number"
 				bind:value={$house.yield}
-				valid={$house.yield > 0}
+				valid={!yieldError}
+				invalid={!!yieldError}
+				feedback={yieldError}
 				min={0} />
 			<FormText>
 				Il valore attribuito a tutti gli immobili in grado di produrre o generare reddito. Puoi

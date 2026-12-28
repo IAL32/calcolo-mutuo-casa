@@ -6,11 +6,11 @@
 	import { mortgage } from '#lib/stores/mortgage';
 	import { Col, Row, Table } from '@sveltestrap/sveltestrap';
 
-	$: saleCosts = calculateHouseSaleCosts($activeLaws, $house);
-	$: mortgageCosts = calculateMortgageCosts($activeLaws, $house, $mortgage);
+	const saleCosts = $derived(calculateHouseSaleCosts($activeLaws, $house));
+	const mortgageCosts = $derived(calculateMortgageCosts($activeLaws, $house, $mortgage));
 
-	$: advance = $house.totalPrice - $mortgage.total;
-	$: total = saleCosts.total + advance + mortgageCosts.total;
+	const advance = $derived($house.totalPrice - $mortgage.total);
+	const total = $derived(saleCosts.total + advance + mortgageCosts.total);
 </script>
 
 <Row>

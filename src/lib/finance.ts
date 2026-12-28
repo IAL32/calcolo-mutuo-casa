@@ -9,27 +9,49 @@ import type {
 } from './types';
 
 // Constants
+//
+// Reference values used for the estimate. They come from the Italian rules for buying a
+// home ("prima casa" / "seconda casa") and from typical market costs; they are NOT
+// authoritative, so keep them in this block and update LAST_REVIEWED when you change them.
+// Official source for taxes: Agenzia delle Entrate (https://www.agenziaentrate.gov.it).
 
+/** Date (YYYY-MM-DD) the constants below were last reviewed. Shown in the UI. */
+export const LAST_REVIEWED = '2026-12-28';
+
+/** IVA applied to realtor and broker fees (%). */
 const VAT = 22;
 
+// --- Imposta di registro (registry tax), purchase from a private seller
+/** Cadastral value = rendita catastale x 1.05 (revaluation) x 110 (prima casa) = x 115.5. */
 const HOUSE_YIELD_CONSTANT = 115.5;
+/** Same as above for a second home: 1.05 x 120. */
+const SECOND_HOUSE_YIELD_CONSTANT = 126;
+const REGISTRY_TAX_FIRST_HOUSE = 0.02;
+const REGISTRY_TAX_SECOND_HOUSE = 0.09;
+/** The registry tax can never be lower than this amount (EUR). */
+const REGISTRY_TAX_MINIMUM = 1000;
+/** Fixed registry tax when buying from a company (the VAT applies instead). */
 const REGISTRY_TAX_COMPANY = 200;
 
+// --- Imposta ipotecaria / catastale (flat amounts, EUR)
 const MORTGAGE_TAX_PRIVATE = 50;
 const MORTGAGE_TAX_COMPANY = 200;
-
 const LAND_REGISTRY_TAX_PRIVATE = 50;
 const LAND_REGISTRY_TAX_COMPANY = 200;
 
-const HOUSE_SALE_NOTARY_COST = 1800;
+// --- IVA on the purchase from a company
+const SALE_VAT_FIRST_HOUSE = 0.04;
+const SALE_VAT_SECOND_HOUSE = 0.1;
 
-const OPENING_MORTGAGE_COST = 250;
-const HOUSE_EXAMINATION_COST = 250;
-
+// --- Imposta sostitutiva on the mortgage
 const ALTERNATE_TAX_FIRST_HOUSE = 0.0025;
 const ALTERNATE_TAX_SECOND_HOUSE = 0.02;
 
+// --- Estimated service costs (EUR)
+const HOUSE_SALE_NOTARY_COST = 1800;
 const MORTGAGE_NOTARY_COST = 2400;
+const OPENING_MORTGAGE_COST = 250;
+const HOUSE_EXAMINATION_COST = 250;
 
 /**
  * From: https://superuser.com/a/871411/1473069
@@ -75,10 +97,10 @@ const ipmt_ = (
 };
 
 /**
- * Installments are always monthly: the TAEG is an annual rate, so the periodic
- * rate is TAEG / 12 whether the duration is expressed in months or in years.
+ * Installments are always monthly: the TAN is an annual rate, so the periodic
+ * rate is TAN / 12 whether the duration is expressed in months or in years.
  */
-const monthlyRate = (mortgageData: Mortgage): number => Number(mortgageData.taeg) / 100 / 12;
+const monthlyRate = (mortgageData: Mortgage): number => Number(mortgageData.tan) / 100 / 12;
 
 /** Total number of monthly installments (0 when the duration is not valid). */
 const numberOfInstallments = (mortgageData: Mortgage): number => {
@@ -126,18 +148,48 @@ export const calculate_interest_paid_amount = (
 };
 
 export const calculateMortgagePlan = (mortgageData: Mortgage): MortgagePlan[] => {
-	const mortgage: number = calculateMortgage(mortgageData);
+	const installment = calculateMortgage(mortgageData);
+	const rate = monthlyRate(mortgageData);
 	let remainingPrincipal = Number(mortgageData.total);
 
-	return Array.from({ length: numberOfInstallments(mortgageData) }, (_, i) => {
-		const principalPaid = calculate_principal_paid_amount(mortgageData, i + 1);
-		return {
-			principalPaid,
-			interestPaid: calculate_interest_paid_amount(mortgageData, i + 1),
-			mortgagePaid: mortgage,
-			remainingPrincipal: (remainingPrincipal -= principalPaid)
-		};
+	return Array.from({ length: numberOfInstallments(mortgageData) }, () => {
+		const interestPaid = remainingPrincipal * rate;
+		const principalPaid = installment - interestPaid;
+		remainingPrincipal -= principalPaid;
+		return { principalPaid, interestPaid, mortgagePaid: installment, remainingPrincipal };
 	});
+};
+
+/** One year (12 installments) of the amortization plan. */
+export interface MortgagePlanYear {
+	year: number;
+	/** 1-based number of the first installment of the year */
+	firstInstallment: number;
+	installments: MortgagePlan[];
+	principalPaid: number;
+	interestPaid: number;
+	mortgagePaid: number;
+	remainingPrincipal: number;
+}
+
+/** Groups the monthly plan by year, with the totals of each year. */
+export const groupMortgagePlanByYear = (plan: MortgagePlan[]): MortgagePlanYear[] => {
+	const years: MortgagePlanYear[] = [];
+	for (let start = 0; start < plan.length; start += 12) {
+		const installments = plan.slice(start, start + 12);
+		const sum = (key: 'principalPaid' | 'interestPaid' | 'mortgagePaid') =>
+			installments.reduce((total, p) => total + p[key], 0);
+		years.push({
+			year: start / 12 + 1,
+			firstInstallment: start + 1,
+			installments,
+			principalPaid: sum('principalPaid'),
+			interestPaid: sum('interestPaid'),
+			mortgagePaid: sum('mortgagePaid'),
+			remainingPrincipal: installments[installments.length - 1].remainingPrincipal
+		});
+	}
+	return years;
 };
 
 export const calculate_realtor_cost = (
@@ -166,7 +218,6 @@ export const calculate_broker_cost = (
 
 export const calculate_registry_cost = (
 	activeLaws: ActiveLaws,
-	houseValue: number,
 	houseYield: number,
 	purpose: PurposeType,
 	seller: SellerType
@@ -175,18 +226,16 @@ export const calculate_registry_cost = (
 		return 0;
 	}
 
-	const landRegistryValue: number = calculate_house_land_registry_value(houseYield);
-
 	if (seller === SellerType.COMPANY) {
 		return REGISTRY_TAX_COMPANY;
 	}
 
-	if (purpose == PurposeType.FIRST_HOUSE) {
-		return landRegistryValue * 0.02;
-	}
+	const rate =
+		purpose === PurposeType.FIRST_HOUSE ? REGISTRY_TAX_FIRST_HOUSE : REGISTRY_TAX_SECOND_HOUSE;
+	const yieldConstant =
+		purpose === PurposeType.FIRST_HOUSE ? HOUSE_YIELD_CONSTANT : SECOND_HOUSE_YIELD_CONSTANT;
 
-	let totalHouseYield = houseYield * 126;
-	return totalHouseYield * 0.09;
+	return Math.max(houseYield * yieldConstant * rate, REGISTRY_TAX_MINIMUM);
 };
 
 export const calculate_house_land_registry_value = (houseYield: number): number => {
@@ -219,10 +268,10 @@ export const calculate_house_sale_vat = (
 	}
 
 	if (purpose === PurposeType.FIRST_HOUSE) {
-		return houseValue * 0.04;
+		return houseValue * SALE_VAT_FIRST_HOUSE;
 	}
 
-	return houseValue * 0.1;
+	return houseValue * SALE_VAT_SECOND_HOUSE;
 };
 
 export const calculate_mortgage_alternate_tax = (
@@ -242,13 +291,7 @@ export const calculate_mortgage_alternate_tax = (
 export const calculateHouseSaleCosts = (activeLaws: ActiveLaws, house: House): HouseSaleCosts => {
 	const houseSaleCosts: HouseSaleCosts = {
 		realtor: calculate_realtor_cost(house.useRealtor, house.realtorFee, house.totalPrice),
-		registry: calculate_registry_cost(
-			activeLaws,
-			house.totalPrice,
-			house.yield,
-			house.purpose,
-			house.seller
-		),
+		registry: calculate_registry_cost(activeLaws, house.yield, house.purpose, house.seller),
 		mortgageTax: calculate_mortgage_tax(activeLaws, house.seller),
 		landRegistryTax: calculate_land_registry_tax(activeLaws, house.seller),
 		vat: calculate_house_sale_vat(house.totalPrice, house.purpose, house.seller),

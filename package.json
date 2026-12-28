@@ -8,7 +8,9 @@
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
 		"lint": "oxfmt --check && oxlint",
-		"format": "oxfmt"
+		"format": "oxfmt",
+		"test": "vitest run",
+		"test:watch": "vitest"
 	},
 	"devDependencies": {
 		"@sveltejs/adapter-static": "^4.0.2",
@@ -21,7 +23,8 @@
 		"svelte-check": "^4.8.2",
 		"tslib": "^2.9.1",
 		"typescript": "^7.1.2",
-		"vite": "^8.0.12"
+		"vite": "^8.0.12",
+		"vitest": "^5.1.2"
 	},
 	"type": "module",
 	"imports": {

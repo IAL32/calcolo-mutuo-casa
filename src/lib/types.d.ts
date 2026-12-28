@@ -29,7 +29,7 @@ export interface Mortgage {
 	total: number;
 	period: PeriodType;
 	time: number;
-	taeg: number;
+	tan: number; // tasso annuo nominale (%)
 }
 
 export interface MortgagePlan {

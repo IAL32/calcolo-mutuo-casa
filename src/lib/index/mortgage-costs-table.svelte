@@ -6,7 +6,7 @@
 	import { toPrettyEuro } from '#lib/helpers';
 	import { activeLaws } from '#lib/stores/active-laws';
 
-	$: mortgageCosts = calculateMortgageCosts($activeLaws, $house, $mortgage);
+	const mortgageCosts = $derived(calculateMortgageCosts($activeLaws, $house, $mortgage));
 </script>
 
 <Table responsive>

@@ -1,21 +1,13 @@
-FROM node:22-alpine
-
-WORKDIR /usr/src/app
-
+# Build the static site
+FROM node:22-alpine AS build
+WORKDIR /app
 COPY package*.json ./
-
 RUN npm ci
-
-COPY ./src ./src
-COPY ./static ./static
-COPY ./vite.config.ts ./
-COPY ./svelte.config.js ./
-COPY ./tsconfig.json ./
-
+COPY . .
 RUN npm run build
 
-EXPOSE 3000
-
-ENV HOST=0.0.0.0
-
-CMD [ "node", "build/index.js" ]
+# Serve it with nginx
+FROM nginx:alpine
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=build /app/build /usr/share/nginx/html
+EXPOSE 80

@@ -9,7 +9,8 @@
 	import ActiveLawsForm from '#lib/index/active-laws-form.svelte';
 	import TotalCostsTable from '#lib/index/total-costs-table.svelte';
 	import { mortgage } from '#lib/stores/mortgage';
-	import { calculateMortgage, calculateMortgageTotal } from '#lib/finance';
+	import { LAST_REVIEWED, calculateMortgage, calculateMortgageTotal } from '#lib/finance';
+	import ShareActions from '#lib/index/share-actions.svelte';
 	import MortgagePlanTable from '#lib/index/mortgage-plan-table.svelte';
 	import { toPrettyEuro } from '#lib/helpers';
 </script>
@@ -19,6 +20,14 @@
 </svelte:head>
 
 <h1>Calcolo Mutuo</h1>
+
+<p class="text-muted">
+	Stima indicativa: aliquote e costi sono valori di riferimento (ultimo aggiornamento:
+	{new Date(LAST_REVIEWED).toLocaleDateString('it-IT')}), notaio e banca possono applicare importi
+	diversi. Verifica sempre i dati con un professionista prima di decidere.
+</p>
+
+<ShareActions kind="share" />
 
 <hr />
 
@@ -63,6 +72,8 @@
 <hr />
 
 <h2>Piano di Ammortamento</h2>
+
+<ShareActions kind="csv" />
 
 <MortgagePlanTable />
 

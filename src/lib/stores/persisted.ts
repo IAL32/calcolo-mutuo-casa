@@ -1,7 +1,27 @@
 import { browser } from '$app/env';
 import { writable, type Writable } from 'svelte/store';
 
-export type PersistedStore<T> = Writable<T> & { restore: () => void };
+export type PersistedStore<T> = Writable<T> & {
+	/** Apply a saved/shared value (or the one in localStorage) and start saving changes. */
+	restore: (shared?: unknown) => void;
+};
+
+/**
+ * Merges an untrusted value over `defaults`, keeping only known keys whose type
+ * matches the default (and finite numbers). Anything else is dropped.
+ */
+export const sanitize = <T extends object>(saved: unknown, defaults: T): T => {
+	if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return defaults;
+	const valid = Object.fromEntries(
+		Object.entries(saved).filter(
+			([k, v]) =>
+				k in defaults &&
+				typeof v === typeof defaults[k as keyof T] &&
+				(typeof v !== 'number' || Number.isFinite(v))
+		)
+	);
+	return { ...defaults, ...valid };
+};
 
 /**
  * A store saved to localStorage under `key`.
@@ -25,23 +45,13 @@ export const persistedStore = <T extends object>(key: string, defaults: T): Pers
 		}
 	});
 
-	const restore = () => {
+	const restore = (shared?: unknown) => {
 		if (!browser || restored) return;
 		restored = true;
 		try {
-			const saved = JSON.parse(window.localStorage.getItem(key) ?? 'null');
-			if (saved && typeof saved === 'object') {
-				// Keep only known keys whose type matches the defaults
-				const valid = Object.fromEntries(
-					Object.entries(saved).filter(
-						([k, v]) =>
-							k in defaults &&
-							typeof v === typeof defaults[k as keyof T] &&
-							(typeof v !== 'number' || Number.isFinite(v))
-					)
-				);
-				store.set({ ...defaults, ...valid });
-			}
+			const saved = shared ?? JSON.parse(window.localStorage.getItem(key) ?? 'null');
+			if (saved) store.set(sanitize(saved, defaults));
+			else store.set(defaults);
 		} catch {
 			// corrupted JSON: ignore and keep defaults
 		}

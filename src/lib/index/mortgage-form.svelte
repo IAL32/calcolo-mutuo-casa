@@ -14,34 +14,49 @@
 		Row
 	} from '@sveltestrap/sveltestrap';
 
-	$: mortgageTotalIsValid = $mortgage.total >= 2 && $house.totalPrice >= $mortgage.total;
+	const MAX_YEARS = 30;
+	const MAX_MONTHS = 360;
 
-	$: mortgagePercent = calculateMortgagePercent($mortgage.total, $house.totalPrice);
+	const maxTime = $derived($mortgage.period === PeriodType.YEARS ? MAX_YEARS : MAX_MONTHS);
 
-	$: mortgageDownPayment = $house.totalPrice - $mortgage.total;
+	const totalError = $derived(
+		!($mortgage.total >= 2)
+			? 'Inserisci un importo di almeno 2 €'
+			: $mortgage.total > $house.totalPrice
+				? 'Il mutuo non può superare il prezzo della casa'
+				: undefined
+	);
+	const timeError = $derived(
+		!($mortgage.time >= 1) ? 'Inserisci una durata di almeno 1' : undefined
+	);
+	const tanError = $derived(
+		!($mortgage.tan >= 0) ? 'Inserisci un tasso valido (zero o più)' : undefined
+	);
 
-	function calculateMortgagePercent(mortgageTotal: number, houseTotalPrice: number) {
-		if (!houseTotalPrice) return 0;
-		return parseFloat(((mortgageTotal / houseTotalPrice) * 100).toFixed(2));
-	}
+	const mortgagePercent = $derived(
+		$house.totalPrice ? parseFloat((($mortgage.total / $house.totalPrice) * 100).toFixed(2)) : 0
+	);
+	const mortgageDownPayment = $derived($house.totalPrice - $mortgage.total);
+
+	const inputValue = (e: Event) => Number((e.target as HTMLInputElement).value) || 0;
 
 	function handleMortgageTotalChange(e: Event) {
-		$mortgage.total = Number((e.target as HTMLInputElement).value) || 0;
+		$mortgage.total = inputValue(e);
 	}
 
 	function handleMortgagePercentChange(e: Event) {
-		const percent = Math.min(Math.max(Number((e.target as HTMLInputElement).value) || 0, 0), 100);
+		const percent = Math.min(Math.max(inputValue(e), 0), 100);
 		$mortgage.total = parseFloat(($house.totalPrice * (percent / 100)).toFixed(2));
 	}
 
 	function handleMortgageDownPaymentChange(e: Event) {
-		const downPayment = Number((e.target as HTMLInputElement).value) || 0;
-		$mortgage.total = $house.totalPrice - downPayment;
+		$mortgage.total = $house.totalPrice - inputValue(e);
 	}
 
 	// Keep the duration within the allowed maximum, also when the unit changes
-	$: maxTime = $mortgage.period === PeriodType.YEARS ? 30 : 360;
-	$: if ($mortgage.time > maxTime) $mortgage.time = maxTime;
+	$effect(() => {
+		if ($mortgage.time > maxTime) $mortgage.time = maxTime;
+	});
 </script>
 
 <Row>
@@ -55,9 +70,10 @@
 						id="mortgage-total"
 						name="mortgage-total"
 						type="number"
-						valid={mortgageTotalIsValid}
-						invalid={!mortgageTotalIsValid}
-						on:input={handleMortgageTotalChange}
+						valid={!totalError}
+						invalid={!!totalError}
+						feedback={totalError}
+						oninput={handleMortgageTotalChange}
 						value={$mortgage.total}
 						step={1000}
 						max={$house.totalPrice}
@@ -76,7 +92,7 @@
 						id="mortgage-percent"
 						name="mortgage-percent"
 						type="number"
-						on:input={handleMortgagePercentChange}
+						oninput={handleMortgagePercentChange}
 						value={mortgagePercent}
 						step={1}
 						min={0}
@@ -94,7 +110,7 @@
 						id="mortgage-downpayment"
 						name="mortgage-downpayment"
 						type="number"
-						on:input={handleMortgageDownPaymentChange}
+						oninput={handleMortgageDownPaymentChange}
 						value={mortgageDownPayment}
 						step={1000}
 						min={0}
@@ -105,9 +121,14 @@
 	</Col>
 </Row>
 <FormGroup row>
-	<Label for="mortgage-period">Tempo</Label>
+	<Label for="mortgage-time">Tempo</Label>
 	<Col sm="5">
-		<Input id="mortgage-period" name="mortgage-period" type="select" bind:value={$mortgage.period}>
+		<Input
+			id="mortgage-period"
+			name="mortgage-period"
+			type="select"
+			aria-label="Unità di misura della durata"
+			bind:value={$mortgage.period}>
 			<option value={PeriodType.MONTHS}>{PeriodTypeHelper.toString(PeriodType.MONTHS)}</option>
 			<option value={PeriodType.YEARS}>{PeriodTypeHelper.toString(PeriodType.YEARS)}</option>
 		</Input>
@@ -119,31 +140,42 @@
 			type="number"
 			min={1}
 			max={maxTime}
+			valid={!timeError}
+			invalid={!!timeError}
+			feedback={timeError}
 			bind:value={$mortgage.time}
 			placeholder="Durata del mutuo" />
 	</Col>
 </FormGroup>
 
 <FormGroup row>
-	<Label for="mortgage-taeg">TAEG</Label>
+	<Label for="mortgage-tan">TAN</Label>
 	<Col sm="10">
 		<InputGroup>
 			<InputGroupText>&percnt;</InputGroupText>
 			<Input
-				id="mortgage-taeg"
-				name="mortgage-taeg"
+				id="mortgage-tan"
+				name="mortgage-tan"
 				type="number"
-				bind:value={$mortgage.taeg}
+				valid={!tanError}
+				invalid={!!tanError}
+				feedback={tanError}
+				bind:value={$mortgage.tan}
+				min={0}
 				step={0.01}
-				placeholder="Inserisci il TAEG" />
+				placeholder="Inserisci il TAN" />
 			<FormText>
-				Il Tasso Annuo Effettivo Globale (TAEG) è il tasso di interesse annuo che include tutti i
-				costi del mutuo, come gli interessi, le spese di istruttoria e le assicurazioni
-				obbligatorie. Consulta il sito
-				<a href="https://www.mutuionline.it/mutuo-migliore/miglior-mutuo.asp" target="_blank">
+				Il Tasso Annuo Nominale (TAN) è il tasso di interesse annuo applicato al mutuo, e determina
+				la rata. Non va confuso con il TAEG, che include anche spese come istruttoria, perizia e
+				assicurazioni: qui questi costi sono già calcolati a parte, quindi usa il TAN. Consulta il
+				sito
+				<a
+					href="https://www.mutuionline.it/mutuo-migliore/miglior-mutuo.asp"
+					target="_blank"
+					rel="noopener">
 					Mutuionline.it
 				</a>
-				per trovare il TAEG più conveniente.
+				per trovare il tasso più conveniente.
 			</FormText>
 		</InputGroup>
 	</Col>

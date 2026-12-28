@@ -6,7 +6,7 @@ export const defaultValue: Mortgage = {
 	total: 136_000,
 	period: PeriodType.YEARS,
 	time: 30,
-	taeg: 3.38
+	tan: 3.38
 };
 
 export const mortgage = persistedStore<Mortgage>('mortgage', defaultValue);

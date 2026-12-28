@@ -1,16 +1,18 @@
 <script lang="ts">
 	import Header from '#lib/header/Header.svelte';
-	import { activeLaws } from '#lib/stores/active-laws';
-	import { house } from '#lib/stores/house';
-	import { mortgage } from '#lib/stores/mortgage';
-	import { user } from '#lib/stores/user';
+	import { decodeState } from '#lib/share';
+	import { restoreAll } from '#lib/stores';
 	import { Container } from '@sveltestrap/sveltestrap';
-	import { onMount } from 'svelte';
+	import { onMount, type Snippet } from 'svelte';
 	import '../app.css';
 
-	// Apply the values saved in a previous visit
+	let { children }: { children: Snippet } = $props();
+
+	// Apply a shared link if there is one, otherwise the values saved in a previous visit
 	onMount(() => {
-		[user, house, mortgage, activeLaws].forEach((store) => store.restore());
+		const shared = decodeState(location.hash);
+		restoreAll(shared);
+		if (shared) history.replaceState(null, '', location.pathname + location.search);
 	});
 </script>
 
@@ -18,6 +20,6 @@
 
 <Container fluid>
 	<main class="col-md-8 offset-md-2">
-		<slot />
+		{@render children()}
 	</main>
 </Container>

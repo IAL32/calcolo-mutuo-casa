@@ -5,7 +5,7 @@
 	import { house } from '#lib/stores/house';
 	import { Table } from '@sveltestrap/sveltestrap';
 
-	$: saleCosts = calculateHouseSaleCosts($activeLaws, $house);
+	const saleCosts = $derived(calculateHouseSaleCosts($activeLaws, $house));
 </script>
 
 <Table responsive>
@@ -28,7 +28,8 @@
 				Imposta di Registro
 				<p class="text-muted">
 					Tassa indiretta richiesta per la registrazione dell'atto di trasferimento di ricchezza,
-					come l'acquisto di un immobile.
+					come l'acquisto di un immobile. Non può essere inferiore a 1.000 € (200 € se si acquista
+					da un'azienda).
 				</p>
 			</td>
 			<td>{toPrettyEuro(saleCosts.registry)}</td>

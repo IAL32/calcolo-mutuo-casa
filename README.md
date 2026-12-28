@@ -1,38 +1,43 @@
-# create-svelte
+# Calcolo Mutuo Casa
 
-Everything you need to build a Svelte project, powered by [`create-svelte`](https://github.com/sveltejs/kit/tree/master/packages/create-svelte);
+Stima la rata del mutuo e tutti i costi per acquistare casa in Italia (imposte di registro, ipotecaria e catastale, IVA, imposta sostitutiva, notaio, agenzia, broker). Online su https://mutuo.adct.it.
 
-## Creating a project
+È una **stima indicativa**: aliquote e costi sono valori di riferimento definiti in [`src/lib/finance.ts`](src/lib/finance.ts) (con la data dell'ultima revisione), e notaio e banca possono applicare importi diversi.
 
-If you're seeing this, you've probably already done this step. Congrats!
+## Funzionalità
 
-```bash
-# create a new project in the current directory
-npm init svelte@next
+- Rata mensile e piano di ammortamento (raggruppato per anno, con dettaglio mensile, esportabile in CSV).
+- Costi di compravendita e di mutuo, con totale complessivo.
+- I dati inseriti restano salvati nel browser; con "Copia link con i miei dati" puoi condividere uno scenario (i dati stanno nel link, dopo `#`, e non vengono inviati a nessun server).
 
-# create a new project in my-app
-npm init svelte@next my-app
-```
+## Sviluppo
 
-> Note: the `@next` is temporary
-
-## Developing
-
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
+Serve Node.js 22 (vedi `.node-version`).
 
 ```bash
-npm run dev
-
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
+npm install
+npm run dev       # server di sviluppo
+npm test          # test (Vitest)
+npm run check     # type check (svelte-check)
+npm run lint      # formattazione (oxfmt) + lint (oxlint)
+npm run format    # formatta il codice
+npm run build     # build statica in build/
 ```
 
-## Building
+Stack: [SvelteKit](https://svelte.dev/docs/kit) con `adapter-static`, Svelte 5, TypeScript, Bootstrap ([sveltestrap](https://sveltestrap.js.org)), [oxlint](https://oxc.rs) e oxfmt.
 
-Before creating a production version of your app, install an [adapter](https://kit.svelte.dev/docs#adapters) for your target environment. Then:
+## Deploy
+
+Ogni push su `main` esegue il workflow `.github/workflows/deploy.yml`, che compila il sito e lo pubblica sul branch `gh-pages` (GitHub Pages, dominio `mutuo.adct.it` da `static/CNAME`).
+
+### Docker
 
 ```bash
-npm run build
+docker compose up --build   # http://localhost:9925
 ```
 
-> You can preview the built app with `npm run preview`, regardless of whether you installed an adapter. This should _not_ be used to serve your app in production.
+L'immagine compila il sito e lo serve con nginx.
+
+## Licenza
+
+Vedi [LICENSE](LICENSE).

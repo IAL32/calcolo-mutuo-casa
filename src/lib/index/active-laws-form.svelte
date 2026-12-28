@@ -6,7 +6,7 @@
 
 <FormGroup>
 	<Input
-		name="mortgage-total"
+		name="dl-73-2021"
 		type="checkbox"
 		bind:checked={$activeLaws.dl_73_2021}
 		label="DL 73/2021, art. 64" />

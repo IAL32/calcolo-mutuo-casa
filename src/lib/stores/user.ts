@@ -1,17 +1,8 @@
-import { browser } from '$app/env';
 import type { User } from '#lib/types';
-import { writable } from 'svelte/store';
+import { persistedStore } from './persisted';
 
 export const defaultValue: User = {
-    age: 25
+	age: 25
 };
 
-let initialValue: User = defaultValue;
-
-export const user = writable<User>(initialValue);
-
-user.subscribe((value) => {
-    if (browser) {
-        localStorage.setItem('user', JSON.stringify(value));
-    }
-});
+export const user = persistedStore<User>('user', defaultValue);

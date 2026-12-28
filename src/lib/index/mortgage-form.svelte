@@ -21,35 +21,27 @@
 	$: mortgageDownPayment = $house.totalPrice - $mortgage.total;
 
 	function calculateMortgagePercent(mortgageTotal: number, houseTotalPrice: number) {
+		if (!houseTotalPrice) return 0;
 		return parseFloat(((mortgageTotal / houseTotalPrice) * 100).toFixed(2));
 	}
 
-	function handleMortgageTotalChange(e: any) {
-		$mortgage.total = e.target.value;
-		mortgagePercent = calculateMortgagePercent($mortgage.total, $house.totalPrice);
-		mortgageDownPayment = $house.totalPrice - $mortgage.total;
+	function handleMortgageTotalChange(e: Event) {
+		$mortgage.total = Number((e.target as HTMLInputElement).value) || 0;
 	}
 
-	function handleMortgagePercentChange(e: any) {
-		mortgagePercent = e.target.value;
-		$mortgage.total = parseFloat(
-			($house.totalPrice * (Math.min(mortgagePercent, 100) / 100)).toFixed(2)
-		);
+	function handleMortgagePercentChange(e: Event) {
+		const percent = Math.min(Math.max(Number((e.target as HTMLInputElement).value) || 0, 0), 100);
+		$mortgage.total = parseFloat(($house.totalPrice * (percent / 100)).toFixed(2));
 	}
 
-	function handleMortgageDownPaymentChange(e: any) {
-		mortgageDownPayment = e.target.value;
-		$mortgage.total = $house.totalPrice - mortgageDownPayment;
-		mortgagePercent = calculateMortgagePercent($mortgage.total, $house.totalPrice);
+	function handleMortgageDownPaymentChange(e: Event) {
+		const downPayment = Number((e.target as HTMLInputElement).value) || 0;
+		$mortgage.total = $house.totalPrice - downPayment;
 	}
 
-	function handleMortgageTimeChange(e: any) {
-		if ($mortgage.period === PeriodType.YEARS) {
-			$mortgage.time = Math.min(e.target.value, 30);
-		} else {
-			$mortgage.time = Math.min(e.target.value, 360);
-		}
-	}
+	// Keep the duration within the allowed maximum, also when the unit changes
+	$: maxTime = $mortgage.period === PeriodType.YEARS ? 30 : 360;
+	$: if ($mortgage.time > maxTime) $mortgage.time = maxTime;
 </script>
 
 <Row>
@@ -60,6 +52,7 @@
 				<InputGroup>
 					<InputGroupText>&euro;</InputGroupText>
 					<Input
+						id="mortgage-total"
 						name="mortgage-total"
 						type="number"
 						valid={mortgageTotalIsValid}
@@ -80,6 +73,7 @@
 				<InputGroup>
 					<InputGroupText>&percnt;</InputGroupText>
 					<Input
+						id="mortgage-percent"
 						name="mortgage-percent"
 						type="number"
 						on:input={handleMortgagePercentChange}
@@ -92,18 +86,19 @@
 			</Col>
 		</FormGroup>
 		<FormGroup row>
-			<Label for="mortgage-percent">anticipo</Label>
+			<Label for="mortgage-downpayment">anticipo</Label>
 			<Col sm="8">
 				<InputGroup>
 					<InputGroupText>&euro;</InputGroupText>
 					<Input
+						id="mortgage-downpayment"
 						name="mortgage-downpayment"
 						type="number"
 						on:input={handleMortgageDownPaymentChange}
 						value={mortgageDownPayment}
 						step={1000}
 						min={0}
-						placeholder="Percentuale del mutuo" />
+						placeholder="Anticipo" />
 				</InputGroup>
 			</Col>
 		</FormGroup>
@@ -112,19 +107,19 @@
 <FormGroup row>
 	<Label for="mortgage-period">Tempo</Label>
 	<Col sm="5">
-		<Input name="mortgage-period" type="select" bind:value={$mortgage.period}>
+		<Input id="mortgage-period" name="mortgage-period" type="select" bind:value={$mortgage.period}>
 			<option value={PeriodType.MONTHS}>{PeriodTypeHelper.toString(PeriodType.MONTHS)}</option>
 			<option value={PeriodType.YEARS}>{PeriodTypeHelper.toString(PeriodType.YEARS)}</option>
 		</Input>
 	</Col>
 	<Col sm="5">
 		<Input
+			id="mortgage-time"
 			name="mortgage-time"
 			type="number"
 			min={1}
-			max={$mortgage.period === PeriodType.YEARS ? 30 : 360}
+			max={maxTime}
 			bind:value={$mortgage.time}
-			on:input={handleMortgageTimeChange}
 			placeholder="Durata del mutuo" />
 	</Col>
 </FormGroup>
@@ -135,6 +130,7 @@
 		<InputGroup>
 			<InputGroupText>&percnt;</InputGroupText>
 			<Input
+				id="mortgage-taeg"
 				name="mortgage-taeg"
 				type="number"
 				bind:value={$mortgage.taeg}
@@ -145,7 +141,9 @@
 				costi del mutuo, come gli interessi, le spese di istruttoria e le assicurazioni
 				obbligatorie. Consulta il sito <a
 					href="https://www.mutuionline.it/mutuo-migliore/miglior-mutuo.asp"
-					target="_blank">Mutuionline.it</a>
+					target="_blank">
+					Mutuionline.it
+				</a>
 				per trovare il TAEG più conveniente.
 			</FormText>
 		</InputGroup>

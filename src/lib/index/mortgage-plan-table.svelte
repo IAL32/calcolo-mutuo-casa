@@ -10,7 +10,7 @@
 		<thead class="position-sticky bg-light">
 			<tr>
 				<th style="width: 10%">Periodo</th>
-				<th>Muto pagato</th>
+				<th>Mutuo pagato</th>
 				<th>Interesse pagato</th>
 				<th>Totale pagato</th>
 				<th>Mutuo restante</th>

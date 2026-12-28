@@ -21,7 +21,7 @@
 			<td>{toPrettyEuro(saleCosts.realtor)}</td>
 		</tr>
         <tr>
-            <td><span class="text-muted">Incluso di IVA</span></td>
+            <td><span class="text-muted">IVA inclusa</span></td>
         </tr>
 		<tr>
 			<td>

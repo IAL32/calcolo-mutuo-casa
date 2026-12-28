@@ -1,17 +1,8 @@
-import { browser } from '$app/env';
 import type { ActiveLaws } from '#lib/types';
-import { writable } from 'svelte/store';
+import { persistedStore } from './persisted';
 
 export const defaultValue: ActiveLaws = {
 	dl_73_2021: false // the DL is not active anymore
 };
 
-let initialValue: ActiveLaws = defaultValue;
-
-export const activeLaws = writable<ActiveLaws>(initialValue);
-
-activeLaws.subscribe((value) => {
-	if (browser) {
-		window.localStorage.setItem('activeLaws', JSON.stringify(value));
-	}
-});
+export const activeLaws = persistedStore<ActiveLaws>('activeLaws', defaultValue);

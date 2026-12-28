@@ -68,7 +68,7 @@
 	</Col>
 </Row>
 <Row class="mb-2">
-	<Label class="col-sm-4" for="house-seller">Agenzia Immobiliare</Label>
+	<Label class="col-sm-4" for="use-realtor">Agenzia Immobiliare</Label>
 	<Col sm="6">
 		<Input
 			id="use-realtor"
@@ -98,7 +98,7 @@
 	</Col>
 </Row>
 <Row class="mb-2">
-	<Label class="col-sm-4" for="house-seller">Broker</Label>
+	<Label class="col-sm-4" for="use-broker">Broker</Label>
 	<Col sm="6">
 		<Input
 			id="use-broker"

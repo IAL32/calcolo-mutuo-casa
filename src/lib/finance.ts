@@ -45,6 +45,9 @@ const pmt_ = (
 	totalNOfInterestPeriods: number, // n
 	presentValue: number // Pv
 ): number => {
+	if (!(totalNOfInterestPeriods > 0) || !Number.isFinite(presentValue)) return 0;
+	// Interest-free loan: the formula below would divide by zero
+	if (!periodicInterestRate) return presentValue / totalNOfInterestPeriods;
 	return (
 		(presentValue * periodicInterestRate) /
 		(1 - Math.pow(1 + periodicInterestRate, -totalNOfInterestPeriods))
@@ -72,22 +75,36 @@ const ipmt_ = (
 };
 
 /**
- * Calculates the mortgage amount according to the input mortgage information.
+ * Installments are always monthly: the TAEG is an annual rate, so the periodic
+ * rate is TAEG / 12 whether the duration is expressed in months or in years.
+ */
+const monthlyRate = (mortgageData: Mortgage): number => Number(mortgageData.taeg) / 100 / 12;
+
+/** Total number of monthly installments (0 when the duration is not valid). */
+const numberOfInstallments = (mortgageData: Mortgage): number => {
+	const time = Number(mortgageData.time);
+	if (!Number.isFinite(time) || time <= 0) return 0;
+	return Math.floor(mortgageData.period === PeriodType.MONTHS ? time : time * 12);
+};
+
+/**
+ * Calculates the monthly mortgage installment according to the input mortgage information.
  * @param mortgageData Mortgage data
- * @returns number Amount of mortgage by period
+ * @returns number Amount of the monthly installment
  */
 export const calculateMortgage = (mortgageData: Mortgage): number => {
-	const numberOfPeriods: number = mortgageData.period === PeriodType.MONTHS ? 1 : 12;
 	return pmt_(
-		mortgageData.taeg / 100 / numberOfPeriods,
-		mortgageData.time * numberOfPeriods,
-		mortgageData.total
+		monthlyRate(mortgageData),
+		numberOfInstallments(mortgageData),
+		Number(mortgageData.total)
 	);
 };
 
 export const calculateMortgageTotal = (mortgageData: Mortgage): number => {
-	const numberOfPeriods: number = mortgageData.period === PeriodType.MONTHS ? 1 : 12;
-	return calculateMortgage(mortgageData) * mortgageData.time * numberOfPeriods;
+	const installments = numberOfInstallments(mortgageData);
+	// No valid duration: nothing is repaid, so there are no interest costs either
+	if (installments === 0) return Number(mortgageData.total);
+	return calculateMortgage(mortgageData) * installments;
 };
 
 export const calculate_principal_paid_amount = (
@@ -96,7 +113,7 @@ export const calculate_principal_paid_amount = (
 ): number => {
 	const pmt = calculateMortgage(mortgageData);
 
-	return pmt - ipmt_(pmt, mortgageData.total, mortgageData.taeg / 100 / 12, interestPeriod);
+	return pmt - calculate_interest_paid_amount(mortgageData, interestPeriod);
 };
 
 export const calculate_interest_paid_amount = (
@@ -105,16 +122,14 @@ export const calculate_interest_paid_amount = (
 ): number => {
 	const pmt = calculateMortgage(mortgagedata);
 
-	return ipmt_(pmt, mortgagedata.total, mortgagedata.taeg / 100 / 12, interestPeriod);
+	return ipmt_(pmt, Number(mortgagedata.total), monthlyRate(mortgagedata), interestPeriod);
 };
 
 export const calculateMortgagePlan = (mortgageData: Mortgage): MortgagePlan[] => {
-	const numberOfPeriods: number = mortgageData.period === PeriodType.MONTHS ? 1 : 12;
-
 	const mortgage: number = calculateMortgage(mortgageData);
-	let remainingPrincipal = mortgageData.total;
+	let remainingPrincipal = Number(mortgageData.total);
 
-	return Array.from(Array(mortgageData.time * numberOfPeriods)).map((_, i) => {
+	return Array.from({ length: numberOfInstallments(mortgageData) }, (_, i) => {
 		const principalPaid = calculate_principal_paid_amount(mortgageData, i + 1);
 		return {
 			principalPaid,

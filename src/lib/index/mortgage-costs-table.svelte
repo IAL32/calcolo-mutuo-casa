@@ -23,7 +23,7 @@
 			<td>{toPrettyEuro(mortgageCosts.broker)}</td>
 		</tr>
         <tr>
-            <td><span class="text-muted">Incluso di IVA</span></td>
+            <td><span class="text-muted">IVA inclusa</span></td>
         </tr>
 		<tr>
 			<td>
@@ -46,7 +46,7 @@
 			<td>
 				Imposta Sostitutiva
 				<p class="text-muted">
-					Tassa del che ammonta al 0.25% nel caso in cui l'intestatario del mutuo goda
+					Tassa che ammonta allo 0.25% nel caso in cui l'intestatario del mutuo goda
 					dell'agevolazione "prima casa", altrimenti del 2%.
 				</p>
 			</td>

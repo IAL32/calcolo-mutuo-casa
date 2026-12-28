@@ -1,5 +1,5 @@
-import { PurposeType, SellerType } from '$lib/enums';
-import type { House } from '$lib/types';
+import { PurposeType, SellerType } from '#lib/enums';
+import type { House } from '#lib/types';
 import { writable } from 'svelte/store';
 
 export const defaultValue: House = {

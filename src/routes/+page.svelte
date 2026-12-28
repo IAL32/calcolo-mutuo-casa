@@ -1,17 +1,17 @@
 <script lang="ts">
 	import { Col, Row } from '@sveltestrap/sveltestrap';
 
-	import HouseForm from '$lib/index/house-form.svelte';
-	import MortgageForm from '$lib/index/mortgage-form.svelte';
-	import UserForm from '$lib/index/user-form.svelte';
-	import SaleCostsTable from '$lib/index/sale-costs-table.svelte';
-	import MortgageCostsTable from '$lib/index/mortgage-costs-table.svelte';
-	import ActiveLawsForm from '$lib/index/active-laws-form.svelte';
-	import TotalCostsTable from '$lib/index/total-costs-table.svelte';
-	import { mortgage } from '$lib/stores/mortgage';
-	import { calculateMortgage, calculateMortgageTotal } from '$lib/finance';
-	import MortgagePlanTable from '$lib/index/mortgage-plan-table.svelte';
-	import { toPrettyEuro } from '$lib/helpers';
+	import HouseForm from '#lib/index/house-form.svelte';
+	import MortgageForm from '#lib/index/mortgage-form.svelte';
+	import UserForm from '#lib/index/user-form.svelte';
+	import SaleCostsTable from '#lib/index/sale-costs-table.svelte';
+	import MortgageCostsTable from '#lib/index/mortgage-costs-table.svelte';
+	import ActiveLawsForm from '#lib/index/active-laws-form.svelte';
+	import TotalCostsTable from '#lib/index/total-costs-table.svelte';
+	import { mortgage } from '#lib/stores/mortgage';
+	import { calculateMortgage, calculateMortgageTotal } from '#lib/finance';
+	import MortgagePlanTable from '#lib/index/mortgage-plan-table.svelte';
+	import { toPrettyEuro } from '#lib/helpers';
 </script>
 
 <svelte:head>

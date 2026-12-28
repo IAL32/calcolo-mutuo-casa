@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { calculateHouseSaleCosts } from '$lib/finance';
-	import { toPrettyEuro } from '$lib/helpers';
-	import { activeLaws } from '$lib/stores/active-laws';
-	import { house } from '$lib/stores/house';
+	import { calculateHouseSaleCosts } from '#lib/finance';
+	import { toPrettyEuro } from '#lib/helpers';
+	import { activeLaws } from '#lib/stores/active-laws';
+	import { house } from '#lib/stores/house';
 	import { Table } from '@sveltestrap/sveltestrap';
 
 	$: saleCosts = calculateHouseSaleCosts($activeLaws, $house);

@@ -12,12 +12,12 @@ export const toPrettyNumber = (value: number): string => {
     });
 };
 
-export const toConfigurationObject = <T>(prefix: string, obj: T): Record<string, string> => {
-    const configurationObject = {};
+export const toConfigurationObject = <T>(prefix: string, obj: T): Record<string, string | null> => {
+    const configurationObject: Record<string, string | null> = {};
     if (obj) {
-        Object.keys(obj).forEach((key) => {
+        (Object.keys(obj) as (keyof T & string)[]).forEach((key) => {
             const capitalizedKey: string = prefix + '_' + key;
-            configurationObject[capitalizedKey] = obj[key] !== null ? obj[key].toString() : null;
+            configurationObject[capitalizedKey] = obj[key] !== null ? String(obj[key]) : null;
         });
     }
 

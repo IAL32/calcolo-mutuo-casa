@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { PurposeType, SellerType } from '$lib/enums';
-	import { PurposeTypeHelper, SellerTypeHelper } from '$lib/helpers/EnumHelper';
-	import { house } from '$lib/stores/house';
+	import { PurposeType, SellerType } from '#lib/enums';
+	import { PurposeTypeHelper, SellerTypeHelper } from '#lib/helpers/EnumHelper';
+	import { house } from '#lib/stores/house';
 
 	import {
 		Col,

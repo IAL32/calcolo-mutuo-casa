@@ -1,6 +1,6 @@
-import { browser } from '$app/environment';
-import { PeriodType } from '$lib/enums';
-import type { Mortgage } from '$lib/types';
+import { browser } from '$app/env';
+import { PeriodType } from '#lib/enums';
+import type { Mortgage } from '#lib/types';
 import { writable } from 'svelte/store';
 
 export const defaultValue: Mortgage = {

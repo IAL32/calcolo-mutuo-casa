@@ -1,5 +1,5 @@
-import { browser } from '$app/environment';
-import type { User } from '$lib/types';
+import { browser } from '$app/env';
+import type { User } from '#lib/types';
 import { writable } from 'svelte/store';
 
 export const defaultValue: User = {

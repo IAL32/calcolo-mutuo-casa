@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { calculateMortgagePlan } from '$lib/finance';
-	import { toPrettyEuro } from '$lib/helpers';
-	import { mortgage } from '$lib/stores/mortgage';
+	import { calculateMortgagePlan } from '#lib/finance';
+	import { toPrettyEuro } from '#lib/helpers';
+	import { mortgage } from '#lib/stores/mortgage';
 	import { Table } from '@sveltestrap/sveltestrap';
 </script>
 

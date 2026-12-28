@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { PeriodType } from '$lib/enums';
-	import { PeriodTypeHelper } from '$lib/helpers/EnumHelper';
-	import { house } from '$lib/stores/house';
-	import { mortgage } from '$lib/stores/mortgage';
+	import { PeriodType } from '#lib/enums';
+	import { PeriodTypeHelper } from '#lib/helpers/EnumHelper';
+	import { house } from '#lib/stores/house';
+	import { mortgage } from '#lib/stores/mortgage';
 	import {
 		Col,
 		FormGroup,

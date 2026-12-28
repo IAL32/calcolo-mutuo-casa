@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { user } from '$lib/stores/user';
+	import { user } from '#lib/stores/user';
 
 	import { Col, Input, Label, Row } from '@sveltestrap/sveltestrap';
 	$: ageIsValid = $user.age >= 18;
@@ -17,6 +17,6 @@
 			placeholder="Inserisci la tua età"
 			feedback={!ageIsValid
 				? ['Devi essere almeno maggiorenne per poter acquistare una casa']
-				: null} />
+				: undefined} />
 	</Col>
 </Row>
